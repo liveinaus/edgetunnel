@@ -6445,12 +6445,12 @@ async function 请求优选API(urls, 默认端口 = '443', uid = "000000", 超�
 }
 
 // The hosted admin page checks for updates and downloads the worker from upstream; a script in front sends
-// those requests to this fork. The page itself is streamed through: rewriting 1.4 MB exceeds the free plan's CPU limit.
+// those requests to this fork, and marks the PROXYIP hint as automatic or an example, so neither reads as a saved value. The page itself is streamed through: rewriting 1.4 MB exceeds the free plan's CPU limit.
 function 改版管理页(响应) {
 	if (!响应.ok || !响应.body) return 响应;
 	const headers = new Headers(响应.headers);
 	for (const 头 of ['Content-Encoding', 'Content-Length', 'ETag']) headers.delete(头);
-	const 脚本 = `<!DOCTYPE html><script>(()=>{const r=u=>typeof u==='string'?u.replace('.com/${特征码字典[1]}/${'edge' + 'tunnel'}/','.com/liveinaus/${'edge' + 'tunnel'}/'):u,f=window.fetch,o=window.open;window.fetch=(u,...a)=>f.call(window,r(u),...a);window.open=(u,...a)=>o.call(window,r(u),...a)})()</script>`;
+	const 脚本 = `<!DOCTYPE html><script>(()=>{const r=u=>typeof u==='string'?u.replace('.com/${特征码字典[1]}/${'edge' + 'tunnel'}/','.com/liveinaus/${'edge' + 'tunnel'}/'):u,f=window.fetch,o=window.open;window.fetch=(u,...a)=>f.call(window,r(u),...a);window.open=(u,...a)=>o.call(window,r(u),...a);new MutationObserver(l=>{for(const{target:t}of l){if(t.id!=='proxyIP')continue;const p=t.classList.contains('proxyip-auto-mode')?'自动获取中（PROXYIP=auto，未保存自定义值）。':'例如：';if(!t.placeholder.startsWith(p))t.placeholder=p+t.placeholder}}).observe(document,{subtree:true,attributeFilter:['placeholder']})})()</script>`;
 	const { readable, writable } = new TransformStream();
 	(async () => {
 		const 写入器 = writable.getWriter();
